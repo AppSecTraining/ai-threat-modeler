@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{REPORT_TITLE}} - AI Security Threat Model</title>
+    <style>
+        :root {
+            --primary-dark: #1a202c;
+            --primary-mid: #2d3748;
+            --accent-blue: #3182ce;
+            --accent-blue-light: #ebf8ff;
+            --risk-critical: #c53030;
+            --risk-critical-bg: #fff5f5;
+            --risk-high: #dd6b20;
+            --risk-high-bg: #fffaf0;
+            --risk-medium: #d69e2e;
+            --risk-medium-bg: #fffff0;
+            --risk-low: #38a169;
+            --risk-low-bg: #f0fff4;
+            --gray-50: #f7fafc;
+            --gray-100: #edf2f7;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e0;
+            --gray-400: #a0aec0;
+            --gray-600: #718096;
+            --gray-700: #4a5568;
+            --gray-800: #2d3748;
+            --gray-900: #1a202c;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; }
+        body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.7; color: var(--gray-800); background: var(--gray-50); }
+        
+        .report-container { max-width: 1100px; margin: 0 auto; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        
+        /* Header */
+        .report-header { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-mid) 100%); color: white; padding: 2rem 3rem 2.5rem; }
+        .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+        .header-brand { display: flex; align-items: center; gap: 1.5rem; }
+        .header-logo { height: 50px; width: auto; }
+        .header-divider { width: 1px; height: 40px; background: rgba(255,255,255,0.3); }
+        .header-title-block .label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.7); margin-bottom: 0.25rem; }
+        .header-title-block h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin: 0; }
+        .report-meta { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.2); }
+        .meta-item { font-size: 0.875rem; }
+        .meta-item .meta-label { color: rgba(255,255,255,0.6); font-size: 0.7rem; text-transform: uppercase; }
+        .meta-item .meta-value { color: white; font-weight: 500; }
+        
+        /* Warning Banner */
+        .warning-banner { background: linear-gradient(135deg, #9b2c2c 0%, #c53030 100%); color: white; padding: 0.875rem 3rem; display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem; }
+        .warning-banner svg { flex-shrink: 0; }
+        .warning-banner strong { font-weight: 600; }
+        
+        /* Scope Notice */
+        .scope-notice { background: var(--gray-100); border-left: 4px solid var(--gray-400); padding: 1rem 2rem; margin: 1.5rem 3rem; font-size: 0.85rem; color: var(--gray-600); line-height: 1.6; border-radius: 0 4px 4px 0; }
+        .scope-notice strong { color: var(--gray-700); }
+        
+        /* Main Content */
+        .report-content { padding: 2rem 3rem 3rem; }
+        
+        /* Sections */
+        .section { margin-bottom: 3rem; }
+        .section-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--gray-200); }
+        .section-number { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; background: var(--primary-dark); color: white; font-weight: 600; border-radius: 8px; }
+        .section-title { font-size: 1.5rem; font-weight: 700; color: var(--gray-900); }
+        .section-description { font-size: 0.9rem; color: var(--gray-600); margin-bottom: 1.5rem; line-height: 1.6; }
+        
+        h3 { font-size: 1.15rem; font-weight: 600; color: var(--gray-800); margin: 2rem 0 0.5rem; }
+        h3 + .subsection-description { font-size: 0.85rem; color: var(--gray-600); margin-bottom: 1rem; }
+        p { margin-bottom: 1rem; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 1.5rem 0; border-radius: 8px; border: 1px solid var(--gray-200); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        thead { background: var(--gray-100); }
+        th { text-align: left; padding: 0.875rem 1rem; font-weight: 600; color: var(--gray-700); border-bottom: 2px solid var(--gray-200); white-space: nowrap; }
+        td { padding: 0.875rem 1rem; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+        tbody tr:hover { background: var(--gray-50); }
+        tbody tr:last-child td { border-bottom: none; }
+        td code { white-space: nowrap; }
+        
+        /* Badges */
+        .risk-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 90px; padding: 0.3rem 0.75rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; text-align: center; white-space: nowrap; }
+        .risk-critical { background: var(--risk-critical); color: white; }
+        .risk-high { background: var(--risk-high); color: white; }
+        .risk-medium { background: var(--risk-medium); color: white; }
+        .risk-low { background: var(--risk-low); color: white; }
+        
+        .priority-badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; font-family: var(--font-mono); }
+        .priority-p0 { background: var(--risk-critical-bg); color: var(--risk-critical); border: 1px solid var(--risk-critical); }
+        .priority-p1 { background: var(--risk-high-bg); color: var(--risk-high); border: 1px solid var(--risk-high); }
+        .priority-p2 { background: var(--risk-medium-bg); color: var(--risk-medium); border: 1px solid var(--risk-medium); }
+        .priority-p3 { background: var(--gray-100); color: var(--gray-600); border: 1px solid var(--gray-300); }
+        
+        code { font-family: var(--font-mono); font-size: 0.85em; background: var(--gray-100); padding: 0.2em 0.4em; border-radius: 4px; }
+        
+        /* Heatmap */
+        .smooth-heatmap-container { margin: 1.5rem 0; }
+        .smooth-heatmap-wrapper { display: flex; gap: 0; }
+        .smooth-heatmap-y-label { writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; color: var(--gray-700); padding: 0 0.75rem; background: var(--gray-100); border-radius: 8px 0 0 8px; }
+        .smooth-heatmap-main { flex: 1; display: flex; flex-direction: column; }
+        .smooth-heatmap-inner { position: relative; border-radius: 0 8px 0 0; overflow: hidden; border: 1px solid var(--gray-200); border-left: none; }
+        .smooth-heatmap-canvas { width: 100%; height: 320px; position: relative; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+        .smooth-heatmap-axis-y { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; }
+        .smooth-heatmap-axis-y span { position: absolute; left: 8px; font-size: 0.7rem; color: rgba(255,255,255,0.7); font-weight: 500; }
+        .smooth-heatmap-axis-x { position: absolute; bottom: 0; left: 0; right: 0; height: 1px; }
+        .smooth-heatmap-axis-x span { position: absolute; bottom: 8px; font-size: 0.7rem; color: rgba(255,255,255,0.7); font-weight: 500; }
+        .smooth-heatmap-x-label { text-align: center; font-weight: 600; font-size: 0.85rem; color: var(--gray-700); padding: 0.75rem 0; background: var(--gray-100); border-radius: 0 0 8px 0; border: 1px solid var(--gray-200); border-top: none; border-left: none; }
+        .smooth-heatmap-legend { display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 1rem; font-size: 0.8rem; color: var(--gray-600); }
+        .smooth-heatmap-legend-gradient { width: 200px; height: 12px; border-radius: 6px; background: linear-gradient(to right, #22c55e 0%, #84cc16 25%, #eab308 50%, #f97316 75%, #ef4444 100%); border: 1px solid var(--gray-300); }
+        
+        /* Threat Markers & Tooltip */
+        .threat-marker { position: absolute; transform: translate(-50%, -50%); background: rgba(255,255,255,0.95); padding: 0.2rem 0.5rem; border-radius: 4px; font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.3); cursor: pointer; z-index: 10; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .threat-marker:hover { transform: translate(-50%, -50%) scale(1.15); box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 20; }
+        .threat-marker.critical { color: var(--risk-critical); border: 2px solid var(--risk-critical); }
+        .threat-marker.high { color: var(--risk-high); border: 2px solid var(--risk-high); }
+        .threat-marker.medium { color: var(--risk-medium); border: 2px solid var(--risk-medium); }
+        .threat-tooltip { position: absolute; background: var(--primary-dark); color: white; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.8rem; font-weight: 500; white-space: nowrap; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .threat-tooltip.visible { opacity: 1; }
+        .threat-tooltip .tooltip-id { font-family: var(--font-mono); font-weight: 700; margin-right: 0.5rem; }
+        .threat-tooltip .tooltip-risk { margin-left: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 3px; font-size: 0.65rem; text-transform: uppercase; }
+        .threat-tooltip .tooltip-risk.critical { background: var(--risk-critical); }
+        .threat-tooltip .tooltip-risk.high { background: var(--risk-high); }
+        .threat-tooltip .tooltip-risk.medium { background: var(--risk-medium); }
+        
+        /* Charts */
+        .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 1.5rem 0; }
+        .chart-container { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px; padding: 1.5rem; }
+        .chart-title { font-size: 0.9rem; font-weight: 600; color: var(--gray-700); margin-bottom: 1rem; text-align: center; }
+        .chart-canvas { height: 280px; }
+        
+        /* STRIDE Cards */
+        .stride-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+        .stride-card { background: white; border: 1px solid var(--gray-200); border-radius: 8px; padding: 1.25rem; transition: box-shadow 0.2s ease; }
+        .stride-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .stride-card-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+        .stride-letter { width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; color: white; border-radius: 6px; }
+        .stride-letter.s { background: #3182ce; }
+        .stride-letter.t { background: #805ad5; }
+        .stride-letter.r { background: #d69e2e; }
+        .stride-letter.i { background: #c53030; }
+        .stride-letter.d { background: #dd6b20; }
+        .stride-letter.e { background: #38a169; }
+        .stride-title { font-weight: 600; font-size: 0.95rem; color: var(--gray-800); }
+        .stride-description { font-size: 0.8rem; color: var(--gray-600); line-height: 1.5; }
+        
+        /* Threat Cards */
+        .threat-card { background: white; border: 1px solid var(--gray-200); border-radius: 8px; margin: 1.5rem 0; overflow: hidden; }
+        .threat-card-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; background: var(--gray-50); border-bottom: 1px solid var(--gray-200); }
+        .threat-card-id { font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem; color: var(--gray-700); }
+        .threat-card-title { font-weight: 600; font-size: 1rem; color: var(--gray-900); }
+        .threat-card-body { padding: 1.25rem; }
+        .threat-meta { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--gray-100); font-size: 0.85rem; }
+        .threat-meta-item { display: flex; flex-direction: column; gap: 0.2rem; }
+        .threat-meta-label { color: var(--gray-500); font-size: 0.7rem; text-transform: uppercase; }
+        .threat-meta-value { color: var(--gray-800); font-weight: 500; }
+        .threat-description { margin-bottom: 1rem; }
+        .threat-description h4 { font-size: 0.85rem; font-weight: 600; color: var(--gray-700); margin-bottom: 0.5rem; }
+        .threat-description p { font-size: 0.9rem; color: var(--gray-700); margin: 0; }
+        .mitigations-list { list-style: none; }
+        .mitigations-list li { padding: 0.5rem 0; border-bottom: 1px solid var(--gray-100); font-size: 0.875rem; display: flex; align-items: flex-start; gap: 0.5rem; }
+        .mitigations-list li:last-child { border-bottom: none; }
+        .mitigation-type { font-size: 0.65rem; font-weight: 600; padding: 0.15rem 0.4rem; border-radius: 3px; text-transform: uppercase; white-space: nowrap; }
+        .mitigation-type.architectural { background: #ebf8ff; color: #2b6cb0; }
+        .mitigation-type.preventive { background: #f0fff4; color: #276749; }
+        .mitigation-type.detective { background: #fffff0; color: #975a16; }
+        .mitigation-type.responsive { background: #fff5f5; color: #c53030; }
+        
+        /* Phase Cards */
+        .phase-card { background: white; border: 1px solid var(--gray-200); border-radius: 8px; margin: 1.5rem 0; overflow: hidden; }
+        .phase-card-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--gray-200); }
+        .phase-card-header.critical { background: var(--risk-critical-bg); border-left: 4px solid var(--risk-critical); }
+        .phase-card-header.high { background: var(--risk-high-bg); border-left: 4px solid var(--risk-high); }
+        .phase-card-header.ongoing { background: var(--accent-blue-light); border-left: 4px solid var(--accent-blue); }
+        .phase-title { font-weight: 600; font-size: 1rem; color: var(--gray-900); }
+        .phase-timeline { font-size: 0.8rem; color: var(--gray-600); margin-top: 0.25rem; }
+        .phase-card-body { padding: 1.25rem; }
+        .phase-card-body ul { list-style: disc; padding-left: 1.25rem; }
+        .phase-card-body li { padding: 0.35rem 0; font-size: 0.9rem; color: var(--gray-700); }
+        
+        /* Glossary */
+        .glossary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0; }
+        .glossary-item { padding: 1rem; background: var(--gray-50); border-radius: 6px; }
+        .glossary-term { font-weight: 600; font-size: 0.9rem; color: var(--gray-800); margin-bottom: 0.35rem; }
+        .glossary-definition { font-size: 0.8rem; color: var(--gray-600); line-height: 1.5; }
+        
+        /* Mermaid */
+        .mermaid { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px; padding: 1.5rem; margin: 1.5rem 0; overflow-x: auto; }
+        .mermaid svg { max-width: 100%; height: auto; }
+        
+        /* Architecture Diagram Labels */
+        .architecture-label { background: var(--accent-blue-light); color: var(--accent-blue); padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem; font-weight: 500; display: inline-block; margin-bottom: 1rem; }
+        
+        /* Footer */
+        .report-footer { background: var(--gray-100); padding: 1.5rem 3rem; text-align: center; font-size: 0.8rem; color: var(--gray-600); border-top: 1px solid var(--gray-200); }
+        .report-footer p { margin: 0.25rem 0; }
+        
+        /* Save as PDF Button */
+        .save-pdf-btn { position: fixed; bottom: 2rem; right: 2rem; background: var(--primary-dark); color: white; border: none; padding: 0.875rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s ease; z-index: 1000; }
+        .save-pdf-btn:hover { background: var(--primary-mid); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.25); }
+        .save-pdf-btn svg { width: 18px; height: 18px; }
+        
+        /* Print Styles */
+        @media print {
+            body { background: white; }
+            .report-container { box-shadow: none; max-width: none; }
+            .save-pdf-btn { display: none; }
+            .section { break-inside: avoid; }
+            .threat-card, .phase-card { break-inside: avoid; }
+            .mermaid { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="report-container">
+        <!-- Header -->
+        <header class="report-header">
+            <div class="header-top">
+                <div class="header-brand">
+                    <img src="{{LOGO_BASE64}}" alt="Logo" class="header-logo">
+                    <div class="header-divider"></div>
+                    <div class="header-title-block">
+                        <div class="label">AI Security Assessment</div>
+                        <h1>{{REPORT_TITLE}}</h1>
+                    </div>
+                </div>
+            </div>
+            <div class="report-meta">
+                <div class="meta-item">
+                    <div class="meta-label">Date</div>
+                    <div class="meta-value">{{DATE}}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Version</div>
+                    <div class="meta-value">{{VERSION}}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Classification</div>
+                    <div class="meta-value">{{CLASSIFICATION}}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Methodology</div>
+                    <div class="meta-value">STRIDE-AI</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Warning Banner -->
+        <div class="warning-banner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span><strong>CONFIDENTIAL: INTERNAL USE ONLY.</strong> This document contains sensitive security information about system vulnerabilities and should not be shared outside the organization.</span>
+        </div>
+
+        <!-- Scope Notice -->
+        <div class="scope-notice">
+            <strong>Assessment Scope:</strong> This threat model represents a point-in-time security assessment. AI threats evolve rapidly; quarterly reviews are recommended. This analysis focuses on AI/ML-specific attack vectors and may not cover all traditional application security concerns.
+        </div>
+
+        <!-- Main Content -->
+        <main class="report-content">
+            {{CONTENT}}
+        </main>
+
+        <!-- Footer -->
+        <footer class="report-footer">
+            <p>Generated using STRIDE-AI Threat Modeling Methodology</p>
+            <p>{{GENERATED_DATE}}</p>
+        </footer>
+    </div>
+
+    <!-- Save as PDF Button -->
+    <button class="save-pdf-btn" onclick="window.print()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Save as PDF
+    </button>
+
+    <!-- External JS Libraries (CDN for browser preview, works in Claude artifacts) -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/heatmap.js@2.0.5/build/heatmap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#ebf8ff',
+                primaryTextColor: '#1a202c',
+                primaryBorderColor: '#3182ce',
+                lineColor: '#718096',
+                secondaryColor: '#f7fafc',
+                tertiaryColor: '#e2e8f0',
+                fontSize: '14px'
+            },
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+
+        // Initialize charts and heatmap after DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Use setTimeout to ensure container has been laid out
+            setTimeout(function() {
+                // Smooth Heatmap with threat markers
+                const heatmapContainer = document.getElementById('smoothHeatmap');
+                if (heatmapContainer && typeof h337 !== 'undefined') {
+                    const width = heatmapContainer.offsetWidth;
+                    const height = heatmapContainer.offsetHeight;
+                    
+                    console.log('Heatmap container dimensions:', width, height);
+                    
+                    const heatmapInstance = h337.create({
+                        container: heatmapContainer,
+                        radius: 150,
+                        maxOpacity: 0.85,
+                        minOpacity: 0.05,
+                        blur: 0.9,
+                        gradient: {
+                            0.0: '#22c55e',
+                            0.25: '#84cc16',
+                            0.5: '#eab308',
+                            0.75: '#f97316',
+                            1.0: '#ef4444'
+                        }
+                    });
+
+                    // Threat data for heatmap
+                    const threats = {{HEATMAP_THREATS}};
+                    
+                    const heatmapData = threats.map(t => ({
+                        x: Math.round(t.x / 100 * width),
+                        y: Math.round(t.y / 100 * height),
+                        value: t.value
+                    }));
+                    
+                    heatmapInstance.setData({ max: 100, min: 0, data: heatmapData });
+                    
+                    // Add threat markers with tooltips
+                    const tooltip = document.createElement('div');
+                    tooltip.className = 'threat-tooltip';
+                    heatmapContainer.appendChild(tooltip);
+
+                    threats.forEach(t => {
+                        const marker = document.createElement('div');
+                        marker.className = 'threat-marker ' + t.risk;
+                        marker.textContent = t.id;
+                        marker.style.left = t.x + '%';
+                        marker.style.top = t.y + '%';
+                        
+                        marker.addEventListener('mouseenter', (e) => {
+                            tooltip.innerHTML = '<span class="tooltip-id">' + t.id + '</span>' + t.name + '<span class="tooltip-risk ' + t.risk + '">' + t.risk + '</span>';
+                            const markerRect = marker.getBoundingClientRect();
+                            const containerRect = heatmapContainer.getBoundingClientRect();
+                            tooltip.style.left = (markerRect.left - containerRect.left + markerRect.width/2) + 'px';
+                            tooltip.style.top = (markerRect.top - containerRect.top - 40) + 'px';
+                            tooltip.style.transform = 'translateX(-50%)';
+                            tooltip.classList.add('visible');
+                        });
+                        
+                        marker.addEventListener('mouseleave', () => {
+                            tooltip.classList.remove('visible');
+                        });
+                        
+                        heatmapContainer.appendChild(marker);
+                    });
+                }
+            }, 100); // Small delay to ensure layout is complete
+
+            // Chart.js - Threat data for tooltips
+            const threatsByRisk = {{THREATS_BY_RISK}};
+            const threatsBySTRIDE = {{THREATS_BY_STRIDE}};
+
+            // Risk Level Pie Chart
+            const riskCtx = document.getElementById('riskPieChart');
+            if (riskCtx && typeof Chart !== 'undefined') {
+                new Chart(riskCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Critical', 'High', 'Medium', 'Low'],
+                        datasets: [{
+                            data: {{RISK_CHART_DATA}},
+                            backgroundColor: ['#c53030', '#dd6b20', '#d69e2e', '#38a169'],
+                            borderColor: '#fff',
+                            borderWidth: 3,
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { padding: 15, usePointStyle: true, font: { family: "'Inter', sans-serif", size: 11 } }
+                            },
+                            tooltip: {
+                                position: 'nearest',
+                                xAlign: 'left',
+                                yAlign: 'center',
+                                callbacks: {
+                                    title: function(context) { return context[0].label + ' Risk'; },
+                                    label: function(context) {
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const pct = Math.round((context.raw / total) * 100);
+                                        return context.raw + ' threats (' + pct + '%)';
+                                    },
+                                    afterBody: function(context) {
+                                        const label = context[0].label;
+                                        const threats = threatsByRisk[label] || [];
+                                        return threats.length > 0 ? ['', '───────────', ...threats] : [];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // STRIDE Pie Chart
+            const strideCtx = document.getElementById('stridePieChart');
+            if (strideCtx && typeof Chart !== 'undefined') {
+                new Chart(strideCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Spoofing', 'Tampering', 'Repudiation', 'Info Disclosure', 'Denial of Service', 'Elevation'],
+                        datasets: [{
+                            data: {{STRIDE_CHART_DATA}},
+                            backgroundColor: ['#3182ce', '#805ad5', '#d69e2e', '#c53030', '#dd6b20', '#38a169'],
+                            borderColor: '#fff',
+                            borderWidth: 3,
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { padding: 12, usePointStyle: true, font: { family: "'Inter', sans-serif", size: 10 } }
+                            },
+                            tooltip: {
+                                position: 'nearest',
+                                xAlign: 'right',
+                                yAlign: 'center',
+                                callbacks: {
+                                    title: function(context) { return context[0].label; },
+                                    label: function(context) { return context.raw + ' threat' + (context.raw > 1 ? 's' : ''); },
+                                    afterBody: function(context) {
+                                        const label = context[0].label;
+                                        const threats = threatsBySTRIDE[label] || [];
+                                        return threats.length > 0 ? ['', '───────────', ...threats] : [];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
